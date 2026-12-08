@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shohozkenabd Case Study</title>
+<meta name="claude:search" content="A one-page developer case study of Shohozkenabd, a live e-commerce shop built by one developer with Next.js, TypeScript and PostgreSQL. It shows the order journey as a transit-style route map, four key architecture decisions, testing and process. Reads like a portfolio project write-up or engineering case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm engineering write-up a recruiter scans in two minutes
+   IDEA a transit authority's line map: an order travels a route of stations
+   PICTURE the order route from cart to courier payment, with the coral branch for failed deliveries and discrepancies
+   COLOUR deep green #00463c first screen, white body, lime-white #e6f5c8 stations, coral #ff6f59 for trouble
+   TYPE Inter Tight 700 for titles + Inter for text
+   LAYOUT laptop: title and facts across the top, route full width beneath; phone: title, route turns vertical, facts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1512);--ink:light-dark(#10201c,#e7eeeb);--mute:light-dark(#4b5d58,#a3b5ae);--rule:light-dark(#d9e2de,#24352f);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--panel:light-dark(#f3f8ee,#12211c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--green);color:#fff}
+.top .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--lime);font-size:15px;margin-bottom:22px}
+.top h1{font-size:clamp(32px,5vw,50px);max-width:20ch;text-wrap:balance}
+.lede{font-size:18px;max-width:62ch;margin:16px 0 0;color:#dfece6}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:#1d6658;border:1px solid #1d6658;margin-top:30px}
+.facts div{background:var(--green);padding:12px 14px}
+.facts b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif;color:var(--lime);white-space:nowrap}
+.facts span{font-size:14px;color:#cfe2da}
+.route{margin-top:34px;background:#00382f;border-radius:6px;padding:26px clamp(14px,3vw,30px) 22px}
+.route h2{font-size:17px;color:var(--lime);font-weight:600;margin-bottom:22px}
+.line{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.line::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:13px;height:8px;border-radius:4px;background:var(--lime)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{display:block;width:34px;height:34px;margin:0 auto 12px;border-radius:50%;background:var(--green);border:7px solid var(--lime);position:relative}
+.st b{display:block;font:600 15px/1.25 "Inter Tight",sans-serif;color:#fff}
+.st small{display:block;font-size:13.5px;line-height:1.4;color:#cfe2da;margin-top:4px}
+.branch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:18px}
+.br{border-top:3px dashed var(--coral);padding-top:10px;font-size:13.5px;color:#ffd9d2}
+.br b{color:var(--coral);font-weight:600}
+.br.a{grid-column:4/6}
+.br.b{grid-column:6/7;margin-left:10px}
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+.nav .wrap{display:flex;gap:6px 20px;overflow-x:auto;font-size:15px;white-space:nowrap}
+.nav a{text-decoration:none;color:var(--mute);padding:6px 0}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+section h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px;max-width:28ch;text-wrap:balance}
+section p{max-width:68ch;margin:0 0 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.two h3{font-size:18px;margin-bottom:8px}
+ul{padding-left:1.1em;margin:0}
+li{margin-bottom:6px}
+.adr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.adr article{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:20px 22px}
+.adr .n{font-size:14px;color:var(--mute)}
+.adr h3{font-size:19px;margin:4px 0 10px}
+.adr p{font-size:15.5px;margin:0 0 8px}
+.adr .no{font-size:14.5px;color:var(--mute)}
+.adr .no b{color:var(--coral);font-weight:600}
+.stack-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.stack-tags span{border:1px solid var(--rule);border-radius:4px;padding:3px 9px;font-size:14px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--rule);margin:0}
+.foot{background:var(--green);color:#e5f0eb}
+.foot a{color:var(--lime)}
+.foot p{max-width:70ch}
+@media screen and (max-width:760px){.two,.adr{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:640px){
+.line{grid-template-columns:minmax(0,1fr);gap:16px}
+.line::before{left:13px;right:auto;top:10px;bottom:10px;width:8px;height:auto}
+.st{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;text-align:left;padding:0}
+.dot{margin:0;grid-row:span 2}
+.branch{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:20px}
+.br.a,.br.b{grid-column:auto;margin-left:0}
+}
+@media(prefers-reduced-motion:no-preference){.dot{animation:pulse 2.4s ease-in-out 1}.st:nth-child(2) .dot{animation-delay:.25s}.st:nth-child(3) .dot{animation-delay:.5s}.st:nth-child(4) .dot{animation-delay:.75s}.st:nth-child(5) .dot{animation-delay:1s}.st:nth-child(6) .dot{animation-delay:1.25s}}
+.res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+.res div{border:1px solid var(--rule);border-radius:6px;padding:14px 16px;background:var(--panel)}
+.res b{display:block;font:700 clamp(26px,3.2vw,36px)/1.05 "Inter Tight",sans-serif;color:var(--green)}
+:root[data-theme=dark] .res b{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .res b{color:var(--lime)}}
+.res span{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+@media screen and (max-width:760px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}:root{color-scheme:light}.nav{display:none}.dot{animation:none}.adr article,.res div,.route{break-inside:avoid}h2,h3{break-after:avoid}.two>div{break-inside:avoid}#results,#constraints,#quality{break-inside:avoid}}
+@page{size:1240px 1754px;margin:0}
+@keyframes pulse{0%,100%{transform:scale(1)}20%{transform:scale(1.18)}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<div class="meta"><span>Case study by <a href="/">Md Aminur Rahman</a>, full-stack developer</span><span>Sep – Dec 2026</span><a href="https://shohozkenabd.com">shohozkenabd.com</a></div>
+<h1>A production e-commerce shop, designed and shipped by one developer</h1>
+<p class="lede">Shohozkenabd is a live storefront and admin back-office for a small retailer in Bangladesh, with guest checkout and Cash on Delivery. I built it pro bono in about 12 weeks. It went live on 4 December 2026 and is open for orders.</p>
+<div class="facts">
+<div><b>12 weeks</b><span>first commit to launch</span></div>
+<div><b>102</b><span>pull requests merged</span></div>
+<div><b>40+</b><span>architecture decisions</span></div>
+<div><b>229</b><span>Vitest test files</span></div>
+<div><b>42</b><span>Playwright E2E specs</span></div>
+<div><b>38</b><span>data models</span></div>
+</div>
+<div class="route">
+<h2>The order route the system enforces, from cart to cash</h2>
+<ol class="line">
+<li class="st"><span class="dot"></span><b>Cart</b><small>Random token in an httpOnly cookie; only its hash is stored</small></li>
+<li class="st"><span class="dot"></span><b>Checkout</b><small>Server recalculates prices and takes stock in one transaction</small></li>
+<li class="st"><span class="dot"></span><b>Confirmed</b><small>Admin verifies by phone; order keeps a price snapshot</small></li>
+<li class="st"><span class="dot"></span><b>Shipped</b><small>Handed to a courier with a printed dispatch ticket</small></li>
+<li class="st"><span class="dot"></span><b>Outcome</b><small>Delivered, partly delivered or failed, per item</small></li>
+<li class="st"><span class="dot"></span><b>Courier paid</b><small>Cash recorded days later, when the payout arrives</small></li>
+</ol>
+<div class="branch">
+<div class="br a"><b>Failed or rejected items</b> become a return: inspected, then restocked or written off, each line recorded</div>
+<div class="br b"><b>Customer paid a different amount</b> opens a discrepancy to resolve</div>
+</div>
+</div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="wrap scroll"><a href="#problem">Problem</a><a href="#built">What I built</a><a href="#decisions">Key decisions</a><a href="#quality">Quality</a><a href="#results">Results</a><a href="#constraints">Constraints</a><a href="#process">How I worked</a></div></nav>
+
+<main>
+<section class="band" id="problem"><div class="wrap two">
+<div>
+<h2>A retailer selling by hand needed a real shop at zero cost</h2>
+<p>The business sold through social media and handled orders by hand. It needed a storefront that is fast on mobile data and findable on Google, with checkout that needs no account and Cash on Delivery, the normal way to pay in Bangladesh.</p>
+<p>It also needed a back-office to run the business day to day: catalogue, stock, orders, couriers, returns, refunds and reports. The budget was zero, so everything runs on free hosting plans.</p>
+</div>
+<div>
+<h3>Stack</h3>
+<div class="stack-tags"><span>Next.js 16 (App Router)</span><span>React 19</span><span>TypeScript</span><span>PostgreSQL 17</span><span>Prisma</span><span>Supabase Storage</span><span>Resend</span><span>Sentry</span><span>Vitest</span><span>Playwright</span><span>GitHub Actions</span><span>Vercel</span></div>
+<h3 style="margin-top:22px">My role</h3>
+<p>Sole developer: requirements with the owner, data model, architecture, review of every change, release and launch.</p>
+</div>
+</div></section>
+<hr>
+
+<section class="band" id="built"><div class="wrap">
+<h2>One Next.js app, split into clear business modules</h2>
+<div class="two">
+<div><h3>Storefront</h3><ul><li>Categories, search and product variants with their own prices</li><li>Image galleries with sized copies for mobile data</li><li>Server-side guest cart and Cash on Delivery checkout</li><li>Inside / Outside Dhaka delivery and order confirmation emails</li></ul></div>
+<div><h3>Admin back-office</h3><ul><li>Products, variants and stock with a full movement history</li><li>Orders from confirmation through dispatch to delivery outcome</li><li>Courier payments, returns, refunds and replacement shipments</li><li>Scheduled delivery-charge changes, dashboard, reports and CSV export</li></ul></div>
+</div>
+<p style="margin-top:16px">Built as a modular monolith with catalog, cart, checkout, orders, inventory, shipping, payments, notifications and reporting modules, 38 data models and 21 schema migrations.</p>
+</div></section>
+<hr>
+
+<section class="band" id="decisions"><div class="wrap">
+<h2>Four decisions that shaped the system</h2>
+<div class="adr">
+<article><div class="n">ADR-008, ADR-019, ADR-021</div><h3>The server is the only source of truth for money and stock</h3><p>The browser holds only a cart token. At checkout the server recalculates every price, takes stock in one transaction, and saves a snapshot of product, price and shipping on the order, so later catalogue edits never change past orders.</p><p class="no"><b>Rejected:</b> trusting prices sent by the browser.</p></article>
+<article><div class="n">ADR-037</div><h3>Courier Cash on Delivery modelled the way it really works</h3><p>Couriers collect the cash and pay the shop days later, in batches, minus their fee. Recording the delivery outcome and the courier payment are two separate steps. A discrepancy is raised only when the customer paid a different amount.</p><p class="no"><b>Rejected:</b> entering the courier's payout as the payment, which would have shown a false discrepancy on every order.</p></article>
+<article><div class="n">ADR-025</div><h3>Rate limiting with no paid service</h3><p>A sliding-window limiter in PostgreSQL protects checkout, cart and search. A per-key advisory lock keeps counts exact under bursts. Only a hash of each visitor's IP address is stored. If the limiter itself breaks, it lets requests through, so it can never take the shop down.</p><p class="no"><b>Rejected:</b> a paid rate-limit service, and limits so tight they block shoppers behind shared mobile-carrier IP addresses.</p></article>
+<article><div class="n">ADR-038</div><h3>A rehearsed, one-time launch reset</h3><p>Order records are deliberately impossible to delete, so test data had to be cleared another way. One SQL transaction empties an explicit list of tables and loads opening stock from a physical count. It was rehearsed on a copy of production, dry-run on production, and run after an encrypted backup. A second run is refused.</p><p class="no"><b>Rejected:</b> switching the database guards off during the reset, and typing stock counts in by hand.</p></article>
+</div>
+</div></section>
+<hr>
+
+<section class="band" id="quality"><div class="wrap two">
+<div>
+<h2>Every change is tested and reviewed before it ships</h2>
+<p>Vitest covers pricing, order-state transitions, refunds and authorization, with integration tests against a real PostgreSQL. Playwright runs the main shopping and admin flows against a production build with a throwaway database. These tests found two real bugs before launch, and each was fixed with its own test.</p>
+</div>
+<div>
+<h3>On every pull request, CI runs</h3>
+<ul><li>Lint and TypeScript type-check</li><li>Database migrations on a fresh PostgreSQL 17</li><li>Unit and integration tests</li><li>Production build</li><li>Playwright end-to-end tests in Chromium</li></ul>
+<h3 style="margin-top:18px">Operations and SEO</h3>
+<ul><li>Runbooks for deployment, rollback and staged releases</li><li>Sentry, structured logs, emails that are never sent twice</li><li>Canonical URLs, sitemap, Product structured data, Search Console</li></ul>
+</div>
+</div></section>
+<hr>
+
+<section class="band" id="results"><div class="wrap">
+<h2>Launched fast, accessible and found by Google</h2>
+<p>The shop went live on 4 December 2026 and is open for orders. A Lighthouse mobile test of the homepage on 8 December 2026 gave these scores:</p>
+<div class="res">
+<div><b>86</b><span>Performance</span></div>
+<div><b>100</b><span>Accessibility</span></div>
+<div><b>100</b><span>Best practices</span></div>
+<div><b>100</b><span>SEO</span></div>
+<div><b>48</b><span>pages indexed by Google, 40 of them products</span></div>
+</div>
+<p class="note" style="margin-top:12px">Lighthouse 13.5, simulated mobile throttling: first contentful paint 1.2 s, largest contentful paint 3.4 s, layout shift 0. Google Search Console, valid indexed pages: 25 on 6 November, 48 on 4 December.</p>
+</div></section>
+<hr>
+
+<section class="band" id="constraints"><div class="wrap">
+<h2>Free plans forced careful engineering, not shortcuts</h2>
+<p>When the database's free plan ran out of monthly operations, I added 60-second caching for catalogue reads, cleared the moment an admin saves a change. Cart, checkout and admin always read live data, so an order is checked against current stock and prices. Merges that only touch docs skip the production build. The shop still runs entirely on free plans.</p>
+</div></section>
+
+<section class="band foot" id="process"><div class="wrap two">
+<div>
+<h2>How I worked</h2>
+<p>I designed the shop: requirements with the business owner, the data model, the architecture, and every decision recorded as an ADR. An AI coding agent (Claude Code) built the features one at a time and reported back. I reviewed every change, both the code and the database schema, against the business requirements, and approved it or had it fixed before it merged through a pull request with CI.</p>
+</div>
+<div>
+<h3>See it</h3>
+<p>Live shop: <a href="https://shohozkenabd.com">shohozkenabd.com</a><br>GitHub: <a href="https://github.com/Aminur-Rahman-Kanon">github.com/Aminur-Rahman-Kanon</a><br>Portfolio and CV: <a href="/">aminur-rahman.vercel.app</a><br>The code is private. A walkthrough video and a live code tour are available on request.</p>
+</div>
+</div></section>
+</main>
+</body>
+</html>

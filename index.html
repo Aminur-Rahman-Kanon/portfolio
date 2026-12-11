@@ -231,6 +231,66 @@
         html {
             scroll-behavior: smooth;
         }
+        /* Mobile menu */
+        .menu-btn {
+            width: 44px;
+            height: 44px;
+            margin-right: -12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            background: #000000;
+            overflow-y: auto;
+            transform: translateX(100%);
+            visibility: hidden;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+            visibility: visible;
+            transition-delay: 0s;
+        }
+
+        .mobile-menu-links {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 16px 24px;
+        }
+
+        .mobile-menu-links a {
+            padding: 12px 0;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        html.menu-open {
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .mobile-menu, #mobile-menu-btn {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mobile-menu {
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body class="smooth-scroll">
@@ -247,22 +307,33 @@
                     <a href="#skills" class="nav-link text-white hover:text-gray-300">Skills</a>
                     <a href="#contact" class="nav-link text-white hover:text-gray-300">Contact</a>
                 </div>
-                <!-- <button id="mobile-menu-btn" class="md:hidden text-white">
-                    <i class="fas fa-bars text-xl"></i>
-                </button> -->
+                <button id="mobile-menu-btn" type="button" class="menu-btn" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">
+                    <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
-        <!-- Mobile Menu -->
-        <!-- <div id="mobile-menu" class="hidden md:hidden bg-black/90 border-t border-gray-800">
-            <div class="px-6 py-4 space-y-3">
-                <a href="#home" class="block text-white hover:text-gray-300">Home</a>
-                <a href="#about" class="block text-white hover:text-gray-300">About</a>
-                <a href="#experience" class="block text-white hover:text-gray-300">Experience</a>
-                <a href="#skills" class="block text-white hover:text-gray-300">Skills</a>
-                <a href="#contact" class="block text-white hover:text-gray-300">Contact</a>
-            </div>
-        </div> -->
     </nav>
+
+    <!-- Mobile Menu: kept outside <nav>, whose backdrop blur would trap a full-screen panel -->
+    <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
+        <div class="flex justify-between items-center px-6 py-4">
+            <div class="text-2xl font-bold text-white">AR</div>
+            <button id="mobile-menu-close" type="button" class="menu-btn" aria-label="Close menu">
+                <i class="fas fa-xmark text-2xl" aria-hidden="true"></i>
+            </button>
+        </div>
+        <nav class="mobile-menu-links" aria-label="Mobile">
+            <a href="#home">Home</a>
+            <a href="#project">Project</a>
+            <a href="#about">About</a>
+            <a href="#experience">Experience</a>
+            <a href="#skills">Skills</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <div class="px-6 pb-10">
+            <a href="/public/cv/Aminur_Rahman_CV_EN.pdf" class="btn-primary block text-center px-8 py-3 rounded-full font-semibold">Download CV</a>
+        </div>
+    </div>
 
     <!-- Hero Section -->
     <section id="home" class="min-h-screen flex items-center justify-center relative" data-section="home">
@@ -399,10 +470,10 @@
                             <p class="text-sm text-gray-500 mb-4">2022 - 2026</p>
                             <ul class="list-disc pl-5 space-y-2 text-gray-300">
                                <li>Built web apps for 7 clients (e-commerce, therapy booking, device and bicycle repair, glazing, IT services), 3 of them launched. Took requirements directly from owners.</li>
-                               <li>Boxdelabonita (e-commerce): React front end and Express/MongoDB REST API with JWT authentication and Firebase image storage.</li>
+                               <li>Boxdelabonita (e-commerce, Bangladesh, pro bono): launched and live for 5–6 months. React front end and Express/MongoDB REST API with JWT authentication and Firebase image storage.</li>
                                <li>Khadijah (massage therapy centre, London): online booking by date and time with Stripe checkout (built and tested; the project stopped before launch), confirmation emails, and change or cancel up to one day before.</li>
                                <li>Integrated Stripe payments (CycleFix) and bKash mobile payments in Next.js API routes (Best Care BD).</li>
-                               <li>New Era Glazing Solutions, London (2024): company website with contact and product-request forms, brochure download and an Express/MongoDB back end; delivered and launched.</li>
+                               <li>New Era Glazing Solutions and Tridiva IT Solutions, London (2024): company websites, both delivered and launched. New Era has contact and product-request forms, brochure download and an Express/MongoDB back end.</li>
                             </ul>
                         </div>
 
@@ -411,7 +482,7 @@
                             <p class="text-gray-400 mb-2">London &amp; Dhaka</p>
                             <p class="text-sm text-gray-500 mb-4">2009 - 2024</p>
                             <ul class="list-disc pl-5 space-y-2 text-gray-300">
-                               <li>Waiter, promoted from Kitchen Porter: Bloomsbury Bowling Lanes, London (2019 - 2024)</li>
+                               <li>Waiter: Bloomsbury Bowling Lanes, London (2020 - 2024)</li>
                                <li>Retail Assistant: Costcutter, London (2013 - 2015)</li>
                                <li>Call Centre Agent: BPO Bangladesh, Dhaka (2009 - 2012)</li>
                             </ul>

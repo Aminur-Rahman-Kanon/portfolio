@@ -1,18 +1,31 @@
-// Mobile menu toggle
-// const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-// const mobileMenu = document.getElementById('mobile-menu');
+// Mobile menu: full-screen panel that slides in from the right and back out
+const mobileMenu = document.getElementById('mobile-menu');
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileMenuClose = document.getElementById('mobile-menu-close');
 
-// mobileMenuBtn.addEventListener('click', () => {
-//     mobileMenu.classList.toggle('hidden');
-// });
+function setMobileMenu(open) {
+    mobileMenu.classList.toggle('open', open);
+    mobileMenu.inert = !open;
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('menu-open', open);
+    (open ? mobileMenuClose : mobileMenuBtn).focus({ preventScroll: true });
+}
 
-// // Close mobile menu when clicking on a link
-// const mobileMenuLinks = mobileMenu.querySelectorAll('a');
-// mobileMenuLinks.forEach(link => {
-//     link.addEventListener('click', () => {
-//         mobileMenu.classList.add('hidden');
-//     });
-// });
+mobileMenuBtn.addEventListener('click', () => setMobileMenu(true));
+mobileMenuClose.addEventListener('click', () => setMobileMenu(false));
+
+mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => setMobileMenu(false));
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenu.classList.contains('open')) setMobileMenu(false);
+});
+
+// Close it if the screen becomes wide enough for the desktop navigation
+window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches && mobileMenu.classList.contains('open')) setMobileMenu(false);
+});
 
 // Smooth scrolling for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
